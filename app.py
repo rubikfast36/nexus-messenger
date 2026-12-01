@@ -77,7 +77,7 @@ def close_db(error):
         conn.close()
 
 def init_db():
-    conn = sqlite3.connect(DB_PATH)
+    conn = sqlite3.connect(DB_PATH, timeout=30)
     conn.executescript("""
     PRAGMA foreign_keys=ON;
     CREATE TABLE IF NOT EXISTS users(
@@ -95,6 +95,9 @@ def init_db():
     """)
     conn.commit()
     conn.close()
+
+# Инициализация БД при импорте модуля — работает и с `gunicorn app:app`, и с `python app.py`
+init_db()
 
 def auth_required(fn):
     @wraps(fn)
@@ -179,5 +182,4 @@ def send_message():
     return jsonify(ok=True),201
 
 if __name__ == "__main__":
-    init_db()
     app.run(host="0.0.0.0",port=5000,debug=False)
